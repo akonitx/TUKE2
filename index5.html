@@ -231,6 +231,49 @@
       background: var(--red);
       color: #fff;
     }
+
+    /* do :root pridaj: */
+--pink: #f2b5c4;
+
+/* ---------- TABLE ---------- */
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+
+th,
+td {
+  padding: 8px 14px;
+  text-align: left;
+  color: var(--pink);
+}
+
+th {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-bottom: 3px solid var(--red);
+}
+
+td {
+  font-weight: 700;
+  background: var(--panel);
+}
+
+tbody td:first-child {
+  border-left: 4px solid var(--red);
+}
+
+tbody tr:hover td {
+  background: #222;
+}
+    
   </style>
 </head>
 <body id="top">
@@ -260,6 +303,32 @@
       <li>Kartové hry (durak)</li>
     </ul>
 
+    <h2 id="jazyky">Moje jazyky</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Jazyky</th>
+        <th scope="col">Úroveň</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>ukrajinčina</td>
+        <td>plynule</td>
+      </tr>
+      <tr>
+        <td>angličtina</td>
+        <td>plynule</td>
+      </tr>
+      <tr>
+        <td>slovenčina</td>
+        <td>A1</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+    
     <h2 id="kontakt">Kontakt a sociálne siete</h2>
     <p>Som tu.</p>
     <ul>
