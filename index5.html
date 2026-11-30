@@ -488,7 +488,7 @@
     }
 
     /* ---------- SCREAMER ---------- */
-    .scare {
+.scare-gate {
       position: fixed;
       inset: 0;
       z-index: 1000;
@@ -496,71 +496,28 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background: rgba(0, 0, 0, 0.94);
+      background: #000;
     }
 
-    .scare[hidden],
+    .scare-gate[hidden],
     #scare-canvas[hidden] { display: none; }
 
-    .scare-box {
-      max-width: 460px;
-      padding: 28px 24px;
-      text-align: center;
-      background: var(--panel);
-      border: 4px solid var(--red-bright);
-      animation: warn 1s infinite;       /* pomalé blikanie rámika, 1x za sekundu */
-    }
+    .scare-gate,
+    .scare-gate p { cursor: var(--cur-pointer); }
 
-    .scare-box .scare-icon {
+    .scare-gate p {
       margin: 0;
-      font-size: 3rem;
-      line-height: 1;
-      color: var(--red-bright);
-    }
-
-    .scare-box .scare-title {
-      margin: 8px 0 12px;
-      font-size: 1.6rem;
+      padding-bottom: 10px;
+      border-bottom: 3px solid var(--red);
+      color: var(--text);
+      font-size: clamp(1.1rem, 4.5vw, 2rem);
       font-weight: 700;
-      letter-spacing: 0.2em;
-      color: #fff;
+      letter-spacing: 0.12em;
+      line-height: 1.6;
+      text-align: center;
     }
 
-    .scare-box p { color: var(--text); }
-
-    .scare-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-      margin-top: 20px;
-    }
-
-    .scare-actions button {
-      padding: 8px 18px;
-      background: transparent;
-      border: 2px solid var(--red);
-      color: #fff;
-      font: inherit;
-      font-weight: 700;
-    }
-
-    .scare-actions button:hover,
-    .scare-actions button:focus-visible {
-      background: var(--red);
-      border-color: var(--red-bright);
-      outline: none;
-    }
-
-    #scare-go { color: var(--red-bright); }
-    #scare-go:hover, #scare-go:focus-visible { color: #fff; }
-
-    @keyframes warn {
-      0%, 49.9%   { border-color: var(--red-bright); }
-      50%, 100%   { border-color: var(--red); }
-    }
-
-    .scare-hint {
+        .scare-hint {
       position: fixed;
       left: 50%;
       bottom: 20px;
@@ -601,10 +558,6 @@
       width: 100vw;
       height: 100vh;
       image-rendering: pixelated;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .scare-box { animation: none; }
     }
 
     /* text cez celú obrazovku */
@@ -814,21 +767,12 @@
     </div>
   </div>
 
-  <!-- SCREAMER: varovanie (zobrazí sa po doscrollovaní nadol) -->
-  <div id="scare-warning" class="scare" role="alertdialog" aria-modal="true" aria-labelledby="scare-title" hidden>
-    <div class="scare-box">
-      <p class="scare-icon" aria-hidden="true">&#9888;</p>
-      <p class="scare-title" id="scare-title">VAROVANIE</p>
-      <p>Nasleduje <strong>HLASNÝ ZVUK</strong> a veľmi rýchlo blikajúce farby na celej obrazovke.</p>
-      <p>Môže vyvolať nevoľnosť alebo záchvat u ľudí citlivých na blikanie. Stlm hlasitosť a nepokračuj, ak ti to môže uškodiť.</p>
-      <div class="scare-actions">
-        <button type="button" id="scare-no">Radšej nie</button>
-        <button type="button" id="scare-go">Pokračovať</button>
-      </div>
-    </div>
+  <!-- SCREAMER: tmavá obrazovka, ktorá čaká na kliknutie -->
+  <div id="scare-gate" class="scare-gate" role="button" aria-label="Kliknite kdekoľvek na tejto obrazovke" hidden>
+    <p>KLIKNITE KDEKOĽVEK<br>NA TEJTO OBRAZOVKE</p>
   </div>
   <div id="scare-hint" class="scare-hint" hidden>
-    <span id="scare-hint-text">Klikni pre celú obrazovku a zvuk</span>
+    <span id="scare-hint-text">Klikni kdekoľvek pre koniec</span>
     <button type="button" id="scare-close">Zavrieť (Esc)</button>
   </div>
   <canvas id="scare-canvas" hidden></canvas>
@@ -1041,19 +985,17 @@
 <script>
     /* ---------- SCREAMER ---------- */
     (function () {
-      const ENABLED      = true;    // false = screamer úplne vypnutý
-      const SHOW_WARNING = false;   // true = pred spustením sa zobrazí varovanie s tlačidlami
-      const CELL         = 14;      // veľkosť jedného "pixela" v px
-      const BOOST        = 4;       // zosilnenie zvuku nad maximum prehrávača (1 = bez zosilnenia)
+      const ENABLED   = true;    // false = screamer úplne vypnutý
+      const CELL      = 14;      // veľkosť jedného "pixela" v px
+      const BOOST     = 4;       // zosilnenie zvuku nad maximum prehrávača (1 = bez zosilnenia)
+      const HINT_EXIT = "Klikni kdekoľvek pre koniec";
 
       // Kto má v systéme zapnuté obmedzenie pohybu, efekt nedostane.
       if (!ENABLED || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      const warning  = document.getElementById("scare-warning");
+      const gate     = document.getElementById("scare-gate");
       const canvas   = document.getElementById("scare-canvas");
       const audio    = document.getElementById("scare-audio");
-      const goBtn    = document.getElementById("scare-go");
-      const noBtn    = document.getElementById("scare-no");
       const hint     = document.getElementById("scare-hint");
       const hintText = document.getElementById("scare-hint-text");
       const closeBtn = document.getElementById("scare-close");
@@ -1063,10 +1005,7 @@
       // farby v poradí ABGR (little-endian): červená, zelená, modrá, žltá, purpurová, azúrová, biela, čierna, oranžová
       const PAL = [0xff0000ff, 0xff00ff00, 0xffff0000, 0xff00ffff, 0xffff00ff, 0xffffff00, 0xffffffff, 0xff000000, 0xff0080ff];
 
-      const HINT_START = "Klikni pre celú obrazovku a zvuk";
-      const HINT_EXIT  = "Klikni kdekoľvek pre koniec";
-
-      let armed = true, running = false, wasFullscreen = false, rafId = 0, img, buf, actx = null, activatedAt = 0;
+      let armed = true, running = false, wasFullscreen = false, rafId = 0, startedAt = 0, img, buf, actx = null;
 
       // Zosilnenie cez Web Audio: zosilňovač + limiter. Funguje len na http(s).
       function boost() {
@@ -1089,11 +1028,6 @@
         limiter.connect(actx.destination);
       }
 
-      // Prehliadač dovolí zvuk a celú obrazovku len po akcii používateľa, tak to najprv skontrolujeme.
-      const ua = navigator.userActivation;
-      const hasBeenActive = () => !ua || ua.hasBeenActive;   // už niekedy klikol alebo stlačil kláves
-      const isActive      = () => !ua || ua.isActive;        // akcia bola len pred chvíľou
-
       const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 
       function enterFullscreen() {
@@ -1113,17 +1047,13 @@
         return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
       }
 
+      // 1. krok: po doscrollovaní nadol sa zobrazí tmavá obrazovka a čaká na kliknutie
       function onScroll() {
         if (!armed || !atBottom()) return;
         armed = false;                                  // len raz za otvorenie stránky
         window.removeEventListener("scroll", onScroll);
-        if (SHOW_WARNING) {
-          document.body.style.overflow = "hidden";
-          warning.hidden = false;
-          noBtn.focus();
-        } else {
-          start();
-        }
+        document.body.style.overflow = "hidden";
+        gate.hidden = false;
       }
 
       function loop() {
@@ -1147,8 +1077,11 @@
         }
       }
 
+      // 2. krok: kliknutie na tmavú obrazovku spustí efekt, zvuk a celú obrazovku
       function start() {
-        warning.hidden = true;
+        if (running) return;
+        gate.hidden = true;
+
         canvas.width  = Math.ceil(window.innerWidth / CELL);
         canvas.height = Math.ceil(window.innerHeight / CELL);
         img = ctx.createImageData(canvas.width, canvas.height);
@@ -1157,17 +1090,16 @@
         document.body.style.overflow = "hidden";
         canvas.hidden = false;
         hint.hidden = false;
-        hintText.hidden = false;
-        activatedAt = isActive() ? Date.now() : 0;      // čerstvé kliknutie = zvuk a celá obrazovka už idú
-        hintText.textContent = activatedAt ? HINT_EXIT : HINT_START;
+        hintText.textContent = HINT_EXIT;
         textBox.hidden = false;
         fitText();
         running = true;
         wasFullscreen = false;
+        startedAt = Date.now();
 
         audio.currentTime = 0;
-        if (hasBeenActive()) playSound();     // zvuk hneď, ak už používateľ na stránke klikol
-        if (isActive()) enterFullscreen();    // celá obrazovka hneď, len ak je kliknutie čerstvé
+        playSound();          // spúšťa sa priamo z kliknutia, takže ho prehliadač dovolí
+        enterFullscreen();
         loop();
       }
 
@@ -1188,29 +1120,20 @@
 
       function onFullscreenChange() {
         if (!running) return;
-        if (isFullscreen()) { wasFullscreen = true; hintText.textContent = HINT_EXIT; }
+        if (isFullscreen()) wasFullscreen = true;
         else if (wasFullscreen) stop();                 // koniec až po Esc z celej obrazovky
       }
 
-      function decline() {
-        warning.hidden = true;
-        document.body.style.overflow = "";
-      }
-
-      goBtn.addEventListener("click", start);
-      noBtn.addEventListener("click", decline);
+      gate.addEventListener("click", start);
       closeBtn.addEventListener("click", stop);
-      canvas.addEventListener("click", () => {
-        if (!activatedAt) {                             // 1. kliknutie: zvuk + celá obrazovka
-          activatedAt = Date.now();
-          playSound();
-          if (!isFullscreen()) enterFullscreen();
-          hintText.textContent = HINT_EXIT;
-          return;
-        }
-        if (Date.now() - activatedAt > 800) stop();     // ďalšie kliknutie alebo ťuknutie kamkoľvek = koniec
+      canvas.addEventListener("click", () => {          // ďalšie kliknutie alebo ťuknutie kamkoľvek = koniec
+        if (Date.now() - startedAt > 800) stop();       // ochrana pred omylom pri dvojkliku
       });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape") stop(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (!gate.hidden) { gate.hidden = true; document.body.style.overflow = ""; }
+        else stop();
+      });
       document.addEventListener("fullscreenchange", onFullscreenChange);
       document.addEventListener("webkitfullscreenchange", onFullscreenChange);
       window.addEventListener("resize", () => { if (running) fitText(); });
