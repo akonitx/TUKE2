@@ -565,7 +565,7 @@
       left: 50%;
       bottom: 20px;
       transform: translateX(-50%);
-      z-index: 1002;
+      z-index: 1003;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -576,12 +576,14 @@
       font-size: 0.8rem;
       font-weight: 700;
       white-space: nowrap;
+      pointer-events: none;
     }
 
     .scare-hint[hidden],
     .scare-hint span[hidden] { display: none; }
 
     .scare-hint button {
+      pointer-events: auto;
       padding: 2px 8px;
       background: transparent;
       border: 1px solid var(--red);
@@ -603,6 +605,44 @@
 
     @media (prefers-reduced-motion: reduce) {
       .scare-box { animation: none; }
+    }
+
+    /* text cez celú obrazovku */
+    .scare-text {
+      position: fixed;
+      inset: 0;
+      z-index: 1002;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2vh 2vw;
+      background: rgba(0, 0, 0, 0.4);       /* jemné stmavenie, aby text vždy vynikol */
+      font-weight: 700;
+      line-height: 1;
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;                 /* kliknutie prejde na canvas */
+      animation: scare-colors 2s infinite;  /* farba sa mení 3x za sekundu */
+    }
+
+    .scare-text[hidden] { display: none; }
+
+    .scare-text span {
+      display: block;
+      width: max-content;
+      -webkit-text-stroke: 0.14em #000;     /* hrubý čierny obrys */
+      paint-order: stroke fill;
+      text-shadow: 0 0 0.15em #000, 0 0 0.35em #000;
+    }
+
+    @keyframes scare-colors {
+      0%, 16.6%    { color: #ffe600; }
+      16.7%, 33.3% { color: #00f0ff; }
+      33.4%, 50%   { color: #ff2bd6; }
+      50.1%, 66.6% { color: #7dff00; }
+      66.7%, 83.3% { color: #ffffff; }
+      83.4%, 100%  { color: #ff3b30; }
     }
 
     /* ---------- CURSORS ---------- */
@@ -792,6 +832,12 @@
     <button type="button" id="scare-close">Zavrieť (Esc)</button>
   </div>
   <canvas id="scare-canvas" hidden></canvas>
+  <div id="scare-text" class="scare-text" aria-hidden="true" hidden>
+    <span>COULD YOU PLEASE</span>
+    <span>GIVE ZAPOCET</span>
+    <span>PRSIM VAS</span>
+    <span>VELYA!!!</span>
+  </div>
 
   <!-- SEM VLOŽ PIESEŇ: nahraj súbor do priečinka TUKE2 a prepíš src, napr.
        src="https://akonitx.github.io/TUKE2/scream.mp3" -->
@@ -1011,12 +1057,16 @@
       const hint     = document.getElementById("scare-hint");
       const hintText = document.getElementById("scare-hint-text");
       const closeBtn = document.getElementById("scare-close");
+      const textBox  = document.getElementById("scare-text");
       const ctx      = canvas.getContext("2d");
 
       // farby v poradí ABGR (little-endian): červená, zelená, modrá, žltá, purpurová, azúrová, biela, čierna, oranžová
       const PAL = [0xff0000ff, 0xff00ff00, 0xffff0000, 0xff00ffff, 0xffff00ff, 0xffffff00, 0xffffffff, 0xff000000, 0xff0080ff];
 
-      let armed = true, running = false, wasFullscreen = false, rafId = 0, img, buf, actx = null;
+      const HINT_START = "Klikni pre celú obrazovku a zvuk";
+      const HINT_EXIT  = "Klikni kdekoľvek pre koniec";
+
+      let armed = true, running = false, wasFullscreen = false, rafId = 0, img, buf, actx = null, activatedAt = 0;
 
       // Zosilnenie cez Web Audio: zosilňovač + limiter. Funguje len na http(s).
       function boost() {
@@ -1038,6 +1088,11 @@
         gain.connect(limiter);
         limiter.connect(actx.destination);
       }
+
+      // Prehliadač dovolí zvuk a celú obrazovku len po akcii používateľa, tak to najprv skontrolujeme.
+      const ua = navigator.userActivation;
+      const hasBeenActive = () => !ua || ua.hasBeenActive;   // už niekedy klikol alebo stlačil kláves
+      const isActive      = () => !ua || ua.isActive;        // akcia bola len pred chvíľou
 
       const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 
@@ -1077,6 +1132,21 @@
         rafId = requestAnimationFrame(loop);
       }
 
+      // každý riadok textu sa roztiahne na šírku obrazovky, spolu sa vojdú do výšky
+      function fitText() {
+        const lines = Array.from(textBox.children);
+        const maxW = window.innerWidth * 0.94;
+        const maxH = window.innerHeight * 0.94;
+        lines.forEach((l) => {
+          l.style.fontSize = "100px";
+          l.style.fontSize = (100 * maxW / l.offsetWidth) + "px";
+        });
+        const total = lines.reduce((sum, l) => sum + l.offsetHeight, 0);
+        if (total > maxH) {
+          lines.forEach((l) => { l.style.fontSize = (parseFloat(l.style.fontSize) * maxH / total) + "px"; });
+        }
+      }
+
       function start() {
         warning.hidden = true;
         canvas.width  = Math.ceil(window.innerWidth / CELL);
@@ -1088,12 +1158,16 @@
         canvas.hidden = false;
         hint.hidden = false;
         hintText.hidden = false;
+        activatedAt = isActive() ? Date.now() : 0;      // čerstvé kliknutie = zvuk a celá obrazovka už idú
+        hintText.textContent = activatedAt ? HINT_EXIT : HINT_START;
+        textBox.hidden = false;
+        fitText();
         running = true;
         wasFullscreen = false;
 
         audio.currentTime = 0;
-        playSound();          // prehliadač ho pustí hneď len ak už bolo na stránke kliknutie
-        enterFullscreen();    // celá obrazovka vyžaduje čerstvé kliknutie, inak to prehliadač zablokuje
+        if (hasBeenActive()) playSound();     // zvuk hneď, ak už používateľ na stránke klikol
+        if (isActive()) enterFullscreen();    // celá obrazovka hneď, len ak je kliknutie čerstvé
         loop();
       }
 
@@ -1103,6 +1177,7 @@
         cancelAnimationFrame(rafId);
         canvas.hidden = true;
         hint.hidden = true;
+        textBox.hidden = true;
         audio.pause();
         document.body.style.overflow = "";
         if (isFullscreen()) {
@@ -1113,7 +1188,7 @@
 
       function onFullscreenChange() {
         if (!running) return;
-        if (isFullscreen()) { wasFullscreen = true; hintText.hidden = true; }
+        if (isFullscreen()) { wasFullscreen = true; hintText.textContent = HINT_EXIT; }
         else if (wasFullscreen) stop();                 // koniec až po Esc z celej obrazovky
       }
 
@@ -1125,13 +1200,20 @@
       goBtn.addEventListener("click", start);
       noBtn.addEventListener("click", decline);
       closeBtn.addEventListener("click", stop);
-      canvas.addEventListener("click", () => {          // prvé kliknutie zapne celú obrazovku a zvuk
-        playSound();
-        if (!isFullscreen()) enterFullscreen();
+      canvas.addEventListener("click", () => {
+        if (!activatedAt) {                             // 1. kliknutie: zvuk + celá obrazovka
+          activatedAt = Date.now();
+          playSound();
+          if (!isFullscreen()) enterFullscreen();
+          hintText.textContent = HINT_EXIT;
+          return;
+        }
+        if (Date.now() - activatedAt > 800) stop();     // ďalšie kliknutie alebo ťuknutie kamkoľvek = koniec
       });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape") stop(); });
       document.addEventListener("fullscreenchange", onFullscreenChange);
       document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+      window.addEventListener("resize", () => { if (running) fitText(); });
       window.addEventListener("scroll", onScroll, { passive: true });
     })();
   </script>
