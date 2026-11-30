@@ -10,6 +10,70 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
 
   <style>
+    /* ---------- CURSORS ---------- */
+:root {
+  --cur-default:     url("https://akonitx.github.io/TUKE2/default.cur"), default;
+  --cur-text:        url("https://akonitx.github.io/TUKE2/text%20select.cur"), text;
+  --cur-handwriting: url("https://akonitx.github.io/TUKE2/handwriting.cur"), text;
+  --cur-help:        url("https://akonitx.github.io/TUKE2/help%20select.cur"), help;
+  --cur-move:        url("https://akonitx.github.io/TUKE2/move.cur"), move;
+  --cur-precision:   url("https://akonitx.github.io/TUKE2/precision%20select.cur"), crosshair;
+  --cur-alt:         url("https://akonitx.github.io/TUKE2/alt%20select.cur"), pointer;
+  --cur-location:    url("https://akonitx.github.io/TUKE2/location%20select.cur"), pointer;
+  --cur-person:      url("https://akonitx.github.io/TUKE2/person%20select.cur"), pointer;
+  --cur-unavailable: url("https://akonitx.github.io/TUKE2/unavailable.cur"), not-allowed;
+  --cur-resize-h:    url("https://akonitx.github.io/TUKE2/horizontal%20resize.cur"), ew-resize;
+  --cur-resize-v:    url("https://akonitx.github.io/TUKE2/vertical%20resize.cur"), ns-resize;
+  --cur-resize-d1:   url("https://akonitx.github.io/TUKE2/diagonal%20resize%201.cur"), nwse-resize;
+  --cur-resize-d2:   url("https://akonitx.github.io/TUKE2/diagonal%20resize%202.cur"), nesw-resize;
+
+  /* .ani webové prehliadače nepodporujú, preto len štandardné kurzory.
+     Po konverzii na .cur ich odkomentuj a nahraď riadky pod nimi:
+  --cur-pointer: url("https://akonitx.github.io/TUKE2/link%20select.cur"), pointer;
+  --cur-busy:    url("https://akonitx.github.io/TUKE2/busy.cur"), wait;
+  --cur-working: url("https://akonitx.github.io/TUKE2/working.cur"), progress;
+  */
+  --cur-pointer: pointer;
+  --cur-busy:    wait;
+  --cur-working: progress;
+}
+
+/* základ */
+html, body { cursor: var(--cur-default); }
+
+/* text */
+p, li, h1, h2, h3, pre, .joke, #output { cursor: var(--cur-text); }
+input, textarea { cursor: var(--cur-handwriting); }
+
+/* odkazy a tlačidlá */
+a, button, summary, [role="button"] { cursor: var(--cur-pointer); }
+a[href^="#"] { cursor: var(--cur-location); }
+a[href*="github.com"],
+a[href*="instagram.com"] { cursor: var(--cur-person); }
+.hints button { cursor: var(--cur-alt); }
+
+/* presnosť a nápoveda */
+.glitch, table td, table th { cursor: var(--cur-precision); }
+abbr, [title]:not(a):not(button):not(input), .help { cursor: var(--cur-help); }
+
+/* presun */
+.move, [draggable="true"] { cursor: var(--cur-move); }
+.move:active, [draggable="true"]:active { cursor: var(--cur-move); }
+
+/* zmena veľkosti (použi triedy podľa potreby) */
+.resize-h  { cursor: var(--cur-resize-h); }
+.resize-v  { cursor: var(--cur-resize-v); }
+.resize-d1 { cursor: var(--cur-resize-d1); }
+.resize-d2 { cursor: var(--cur-resize-d2); }
+
+/* stavy načítavania (pridaj triedu na <body> cez JavaScript) */
+.busy,    .busy *    { cursor: var(--cur-busy) !important; }
+.working, .working * { cursor: var(--cur-working) !important; }
+
+/* vypnuté prvky, nech je tento blok úplne na konci */
+button:disabled, input:disabled, textarea:disabled,
+[aria-disabled="true"], .disabled { cursor: var(--cur-unavailable) !important; }
+    
     :root {
       --bg: #0e0e0e;
       --panel: #181818;
@@ -454,6 +518,9 @@ html {
   </style>
 </head>
   <script>
+  document.body.classList.add("working");
+setTimeout(() => document.body.classList.remove("working"), 400);
+    
   const files = {
     hobby: ["plávanie", "volejbal", "kartové hry (durak)"],
     kontakt: {
