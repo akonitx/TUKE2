@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Životopis. Taras Chornyi</title>
- 
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
- 
+
   <style>
     :root {
       --bg: #0e0e0e;
@@ -20,14 +20,14 @@
       --pink: #f2b5c4;
       --font: "IBM Plex Mono", "Roboto Mono", Consolas, "Courier New", monospace;
     }
- 
+
     * { box-sizing: border-box; border-radius: 0; }
- 
+
     html {
       scroll-behavior: smooth;
       scroll-padding-top: 80px;
     }
- 
+
     body {
       margin: 0;
       background: var(--bg);
@@ -36,7 +36,7 @@
       font-weight: 500;
       line-height: 1.7;
     }
- 
+
     /* ---------- HEADER ---------- */
     .site-header {
       position: sticky;
@@ -45,7 +45,7 @@
       background: rgba(14, 14, 14, 0.95);
       border-bottom: 3px solid var(--red);
     }
- 
+
     .header-inner {
       max-width: 640px;
       margin: 0 auto;
@@ -56,7 +56,7 @@
       flex-wrap: wrap;
       gap: 10px 24px;
     }
- 
+
     .logo {
       font-weight: 700;
       font-size: 1.05rem;
@@ -64,9 +64,9 @@
       color: #fff;
       border-bottom: none;
     }
- 
+
     .logo span { color: var(--red-bright); }
- 
+
     .cursor {
       display: inline-block;
       width: 0.6em;
@@ -76,20 +76,20 @@
       background: var(--red-bright);
       animation: blink 1s steps(1) infinite;
     }
- 
+
     @keyframes blink { 50% { opacity: 0; } }
- 
+
     @media (prefers-reduced-motion: reduce) {
       .cursor { animation: none; }
       html { scroll-behavior: auto; }
     }
- 
+
     .site-header nav {
       display: flex;
       flex-wrap: wrap;
       gap: 6px 20px;
     }
- 
+
     .site-header nav a {
       font-size: 0.85rem;
       font-weight: 700;
@@ -98,19 +98,19 @@
       color: var(--muted);
       border-bottom: 2px solid transparent;
     }
- 
+
     .site-header nav a:hover {
       color: #fff;
       border-bottom-color: var(--red-bright);
     }
- 
+
     /* ---------- MAIN ---------- */
     main {
       max-width: 640px;
       margin: 0 auto;
       padding: 40px 24px 48px;
     }
- 
+
     h1 {
       margin: 0 0 24px;
       padding-bottom: 12px;
@@ -121,7 +121,7 @@
       color: #fff;
       border-bottom: 4px solid var(--red);
     }
- 
+
     h2 {
       margin: 40px 0 12px;
       font-size: 1.05rem;
@@ -130,30 +130,30 @@
       text-transform: uppercase;
       color: var(--red-bright);
     }
- 
+
     h2::before {
       content: "// ";
       color: var(--muted);
     }
- 
+
     img[width="200"] {
       display: block;
       border: 3px solid var(--red);
       filter: grayscale(100%) contrast(1.1);
       transition: filter 0.3s, box-shadow 0.3s;
     }
- 
+
     a:hover img[width="200"] {
       filter: grayscale(0%);
       box-shadow: 0 0 18px rgba(168, 0, 28, 0.6);
     }
- 
+
     ul {
       list-style: none;
       margin: 0;
       padding: 0;
     }
- 
+
     li {
       padding: 8px 14px;
       margin-bottom: 6px;
@@ -161,17 +161,17 @@
       border-left: 4px solid var(--red);
       font-weight: 700;
     }
- 
+
     #hobby-list li::before {
       content: "> ";
       color: var(--red-bright);
     }
- 
+
     p {
       color: var(--muted);
       margin: 0 0 12px;
     }
- 
+
     li img {
       width: 24px;
       height: 24px;
@@ -179,34 +179,34 @@
       margin-right: 10px;
       filter: invert(1) opacity(0.85);
     }
- 
+
     a {
       color: var(--red-bright);
       text-decoration: none;
       border-bottom: 2px solid var(--red);
       transition: color 0.2s, border-color 0.2s;
     }
- 
+
     a:hover {
       color: #fff;
       border-bottom-color: #fff;
     }
- 
+
     /* ---------- TABLE ---------- */
     .table-wrap { overflow-x: auto; }
- 
+
     table {
       width: 100%;
       border-collapse: separate;
       border-spacing: 0 6px;
     }
- 
+
     th, td {
       padding: 8px 14px;
       text-align: left;
       color: var(--pink);
     }
- 
+
     th {
       font-size: 0.85rem;
       font-weight: 700;
@@ -214,22 +214,22 @@
       text-transform: uppercase;
       border-bottom: 3px solid var(--red);
     }
- 
+
     td {
       font-weight: 700;
       background: var(--panel);
     }
- 
+
     tbody td:first-child { border-left: 4px solid var(--red); }
     tbody tr:hover td { background: #222; }
- 
+
     /* ---------- TERMINAL ---------- */
     .terminal {
       padding: 16px;
       background: var(--panel);
       border-left: 4px solid var(--red);
     }
- 
+
     .term-line {
       display: flex;
       align-items: center;
@@ -237,15 +237,15 @@
       padding-bottom: 8px;
       border-bottom: 2px solid var(--red);
     }
- 
+
     .term-line:focus-within { border-bottom-color: var(--red-bright); }
- 
+
     .prompt {
       color: var(--red-bright);
       font-weight: 700;
       white-space: nowrap;
     }
- 
+
     #cmd {
       flex: 1;
       min-width: 0;
@@ -257,14 +257,14 @@
       font-weight: 700;
       caret-color: var(--red-bright);
     }
- 
+
     .hints {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       margin: 12px 0;
     }
- 
+
     .hints button {
       padding: 4px 10px;
       background: transparent;
@@ -274,17 +274,17 @@
       font-size: 0.8rem;
       font-weight: 700;
     }
- 
+
     .hints button:hover {
       color: #fff;
       border-color: var(--red-bright);
     }
- 
+
     .hints button:focus-visible {
       outline: 2px solid var(--red-bright);
       outline-offset: 2px;
     }
- 
+
     .out-head {
       margin-bottom: 6px;
       color: var(--muted);
@@ -292,7 +292,7 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
- 
+
     #output {
       margin: 0;
       padding: 14px;
@@ -307,10 +307,10 @@
       white-space: pre-wrap;
       word-break: break-word;
     }
- 
+
     #output .k { color: var(--red-bright); }
     #output .s { color: var(--pink); }
- 
+
     /* ---------- JOKE ---------- */
     .joke {
       margin: 0 0 16px;
@@ -318,24 +318,24 @@
       background: var(--panel);
       border-left: 4px solid var(--red);
     }
- 
+
     .joke p {
       margin: 0 0 10px;
       color: var(--text);
     }
- 
+
     .joke p:last-child { margin-bottom: 0; }
- 
+
     .joke .punch {
       color: var(--red-bright);
       font-weight: 700;
     }
- 
+
     .joke-small {
       color: var(--muted);
       font-size: 0.9rem;
     }
- 
+
     /* ---------- FOOTER ---------- */
     footer {
       max-width: 640px;
@@ -347,42 +347,42 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
- 
+
     ::selection {
       background: var(--red);
       color: #fff;
     }
- 
+
     /* ---------- SCROLLBAR ---------- */
     html {
       scrollbar-width: thin;                   /* Firefox */
       scrollbar-color: var(--red) #000;
     }
- 
+
     @supports selector(::-webkit-scrollbar) {  /* Chrome, Edge, Safari */
       html {
         scrollbar-width: auto;
         scrollbar-color: auto;
       }
- 
+
       ::-webkit-scrollbar { width: 12px; height: 12px; }
- 
+
       ::-webkit-scrollbar-track {
         background: #000;
         border-left: 1px solid #2a2a2a;
       }
- 
+
       ::-webkit-scrollbar-thumb {
         background: var(--red);
         border: 2px solid #000;
       }
- 
+
       ::-webkit-scrollbar-thumb:hover { background: var(--red-bright); }
     }
- 
+
     /* ---------- GLITCH ---------- */
     .glitch { position: relative; }
- 
+
     .glitch::before,
     .glitch::after {
       content: attr(data-text);
@@ -393,20 +393,20 @@
       background: var(--bg);
       opacity: 0;
     }
- 
+
     .glitch::before { color: var(--red-bright); }
     .glitch::after  { color: #9a9a9a; }
- 
+
     .glitch:hover::before {
       opacity: 1;
       animation: glitch-a 0.6s steps(2, end) infinite;
     }
- 
+
     .glitch:hover::after {
       opacity: 1;
       animation: glitch-b 0.5s steps(2, end) infinite;
     }
- 
+
     @keyframes glitch-a {
       0%   { clip-path: inset(10% 0 70% 0); transform: translate(-4px, 0); }
       25%  { clip-path: inset(60% 0 10% 0); transform: translate(4px, 0); }
@@ -414,7 +414,7 @@
       75%  { clip-path: inset(80% 0 5% 0);  transform: translate(3px, 0); }
       100% { clip-path: inset(45% 0 35% 0); transform: translate(-5px, 0); }
     }
- 
+
     @keyframes glitch-b {
       0%   { clip-path: inset(70% 0 10% 0); transform: translate(4px, 0); }
       25%  { clip-path: inset(5% 0 80% 0);  transform: translate(-4px, 0); }
@@ -422,12 +422,54 @@
       75%  { clip-path: inset(20% 0 55% 0); transform: translate(-3px, 0); }
       100% { clip-path: inset(85% 0 2% 0);  transform: translate(5px, 0); }
     }
- 
+
     @media (prefers-reduced-motion: reduce) {
       .glitch:hover::before,
       .glitch:hover::after { animation: none; opacity: 0; }
     }
- 
+
+    /* ---------- WEATHER ---------- */
+    .weather {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px 4px 6px;
+      background: var(--panel);
+      border-left: 4px solid var(--red);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .weather svg {
+      display: block;
+      width: 40px;
+      height: 40px;
+      shape-rendering: crispEdges;
+    }
+
+    .weather .ray-a  { animation: ray-a 1s infinite; }
+    .weather .ray-b  { animation: ray-b 1s infinite; }
+    .weather .star   { animation: twinkle 1.2s infinite; }
+    .weather .cloud  { animation: drift 3s infinite; }
+    .weather .drop   { animation: fall 0.9s steps(5) infinite; }
+    .weather .flake  { animation: snow 1.8s steps(5) infinite; }
+
+    @keyframes ray-a   { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @keyframes ray-b   { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+    @keyframes twinkle { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @keyframes drift   { 0%, 49.9% { transform: translateX(-1px); } 50%, 100% { transform: translateX(1px); } }
+    @keyframes fall    { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(5px); opacity: 0; } }
+    @keyframes snow    { 0% { transform: translate(0, 0); opacity: 1; } 50% { transform: translate(1px, 2px); } 100% { transform: translate(0, 5px); opacity: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .weather * { animation: none !important; }
+    }
+
     /* ---------- CURSORS ---------- */
     :root {
       --cur-default:     url("https://akonitx.github.io/TUKE2/default.cur"), default;
@@ -444,7 +486,7 @@
       --cur-resize-v:    url("https://akonitx.github.io/TUKE2/vertical%20resize.cur"), ns-resize;
       --cur-resize-d1:   url("https://akonitx.github.io/TUKE2/diagonal%20resize%201.cur"), nwse-resize;
       --cur-resize-d2:   url("https://akonitx.github.io/TUKE2/diagonal%20resize%202.cur"), nesw-resize;
- 
+
       /* .ani prehliadače nepodporujú, preto len štandardné kurzory.
          Po konverzii na .cur ich odkomentuj a nahraď riadky pod nimi:
       --cur-pointer: url("https://akonitx.github.io/TUKE2/link%20select.cur"), pointer;
@@ -455,38 +497,38 @@
       --cur-busy:    wait;
       --cur-working: progress;
     }
- 
+
     html, body { cursor: var(--cur-default); }
- 
+
     p, li, h1, h2, h3, pre, .joke, #output { cursor: var(--cur-text); }
     input, textarea { cursor: var(--cur-handwriting); }
- 
+
     a, button, summary, [role="button"] { cursor: var(--cur-pointer); }
     a[href^="#"] { cursor: var(--cur-location); }
     a[href*="github.com"],
     a[href*="instagram.com"] { cursor: var(--cur-person); }
     .hints button { cursor: var(--cur-alt); }
- 
+
     .glitch, table td, table th { cursor: var(--cur-precision); }
     abbr, [title]:not(a):not(button):not(input), .help { cursor: var(--cur-help); }
- 
+
     .move, [draggable="true"] { cursor: var(--cur-move); }
- 
+
     .resize-h  { cursor: var(--cur-resize-h); }
     .resize-v  { cursor: var(--cur-resize-v); }
     .resize-d1 { cursor: var(--cur-resize-d1); }
     .resize-d2 { cursor: var(--cur-resize-d2); }
- 
+
     .busy,    .busy *    { cursor: var(--cur-busy) !important; }
     .working, .working * { cursor: var(--cur-working) !important; }
- 
+
     /* vypnuté prvky, nech je tento blok úplne na konci */
     button:disabled, input:disabled, textarea:disabled,
     [aria-disabled="true"], .disabled { cursor: var(--cur-unavailable) !important; }
   </style>
 </head>
 <body id="top">
- 
+
   <header class="site-header">
     <div class="header-inner">
       <a class="logo" href="#top"><span>~/</span>taras_chornyi<i class="cursor"></i></a>
@@ -499,21 +541,21 @@
       </nav>
     </div>
   </header>
- 
+
   <main>
     <h1 class="glitch" data-text="Taras Chornyi">Taras Chornyi</h1>
- 
+
     <a href="https://www.instagram.com/akonitx/">
       <img src="https://akonitx.github.io/TUKE2/6DB409F7-7E14-474B-B6BC-6CD956D75572_1_201_a.jpeg" alt="Fotografia – Taras Chornyi" width="200">
     </a>
- 
+
     <h2 id="hobby">Čo ma baví</h2>
     <ul id="hobby-list">
       <li>plávanie</li>
       <li>volejbal</li>
       <li>Kartové hry (durak)</li>
     </ul>
- 
+
     <h2 id="jazyky">Moje jazyky</h2>
     <div class="table-wrap">
       <table>
@@ -539,7 +581,7 @@
         </tbody>
       </table>
     </div>
- 
+
     <h2 id="kontakt">Kontakt a sociálne siete</h2>
     <p>Som tu.</p>
     <ul>
@@ -552,14 +594,14 @@
         <a href="https://www.instagram.com/akonitx/">akonitx</a>
       </li>
     </ul>
- 
+
     <h2 id="terminal">Terminál</h2>
     <div class="terminal">
       <div class="term-line">
         <label for="cmd" class="prompt">taras@tuke:~$</label>
         <input id="cmd" type="text" autocomplete="off" spellcheck="false" placeholder="napíš príkaz, napr. help">
       </div>
- 
+
       <div class="hints">
         <button type="button" data-cmd="help">help</button>
         <button type="button" data-cmd="whoami">whoami</button>
@@ -568,11 +610,11 @@
         <button type="button" data-cmd="kontakt">kontakt</button>
         <button type="button" data-cmd="cat jazyky">cat jazyky</button>
       </div>
- 
+
       <div class="out-head">output.json &mdash; <span id="last">čaká na príkaz</span></div>
       <pre id="output" aria-live="polite"></pre>
     </div>
- 
+
     <h2 id="humor">Čierny humor</h2>
     <div class="joke">
       <p>– Pán doktor, mám pre vás dve správy: dobrú a zlú.</p>
@@ -583,11 +625,17 @@
     </div>
     <p class="joke-small">Bonus pre logistikov: smrť je najlepší dopravca. Vždy dorazí načas, na správne miesto a nikdy nestratí zásielku.</p>
   </main>
- 
+
   <footer>
-    &copy; 2026 Taras Chornyi // TUKE
+    &copy; 2026 Taras Chornyi // TUKE<br>
+    <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
   </footer>
- 
+
+  <div class="weather" title="Ternopil – aktuálne počasie" role="status" aria-live="polite">
+    <svg id="w-icon" viewBox="0 0 16 16" aria-hidden="true"></svg>
+    <span id="w-temp">--°</span>
+  </div>
+
   <!-- Skript musí byť TU, až po prvkoch, ktoré používa (input, output, tlačidlá). -->
   <script>
     const files = {
@@ -602,7 +650,7 @@
         "slovenčina": "A1"
       }
     };
- 
+
     const commands = {
       help: () => ({
         "príkazy": {
@@ -634,43 +682,43 @@
       },
       clear: () => ({})
     };
- 
+
     const input  = document.getElementById("cmd");
     const output = document.getElementById("output");
     const last   = document.getElementById("last");
     const history = [];
     let pos = 0;
- 
+
     function highlight(json) {
       const esc = json.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       return esc.replace(/("(?:\\.|[^"\\])*")(\s*:)?/g, (m, str, colon) =>
         colon ? `<span class="k">${str}</span>${colon}` : `<span class="s">${str}</span>`
       );
     }
- 
+
     function show(obj, label) {
       output.innerHTML = highlight(JSON.stringify(obj, null, 2));
       last.textContent = label;
     }
- 
+
     function run(raw) {
       const text = raw.trim();
       if (!text) return;
- 
+
       document.body.classList.add("working");
       setTimeout(() => document.body.classList.remove("working"), 400);
- 
+
       const [name, arg] = text.split(/\s+/);
       history.push(text);
       pos = history.length;
- 
+
       if (!Object.hasOwn(commands, name)) {
         show({ chyba: `príkaz neexistuje: ${name}`, tip: "napíš help" }, text);
         return;
       }
       show(commands[name](arg), text);
     }
- 
+
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         run(input.value);
@@ -685,14 +733,103 @@
         e.preventDefault();
       }
     });
- 
+
     document.querySelectorAll(".hints button").forEach((btn) => {
       btn.addEventListener("click", () => run(btn.dataset.cmd));
     });
- 
+
     show({ info: "napíš help alebo klikni na tlačidlo" }, "čaká na príkaz");
   </script>
- 
+
+<script>
+    /* ---------- POČASIE: Ternopil (Open-Meteo, bez kľúča) ---------- */
+    (function () {
+      const API = "https://api.open-meteo.com/v1/forecast"
+                + "?latitude=49.5535&longitude=25.5948"
+                + "&current=temperature_2m,weather_code,is_day&timezone=auto";
+
+      const COL   = { y: "#ffd23f", m: "#f5e6a8", c: "#d6d6d6", s: "#8a8a8a" };
+      const NIGHT = { c: "#a3a3b3", s: "#666677" };
+
+      const SUN   = [".yyyy.", "yyyyyy", "yyyyyy", "yyyyyy", "yyyyyy", ".yyyy."];
+      const MOON  = ["...mmmm", ".mmmm..", "mmmm...", "mmm....", "mmm....", "mmm....", "mmm....", "mmmm...", ".mmmm..", "...mmmm"];
+      const MINI_SUN  = [".yy.", "yyyy", "yyyy", ".yy."];
+      const MINI_MOON = [".mm", "mm.", "mm.", ".mm"];
+      const CLOUD = ["......cccc......", "....cccccccc....", "..cccccccccccc..", ".cccccccccccccc.", ".cccccccccccccc.", "..ssssssssssss.."];
+
+      const svg  = document.getElementById("w-icon");
+      const temp = document.getElementById("w-temp");
+
+      const rect = (x, y, w, h, fill, cls = "", delay = 0) =>
+        `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" style="animation-delay:${delay}s"/>`;
+
+      // nakreslí pixel-art z textových riadkov (každý znak = 1 pixel)
+      function draw(rows, x0, y0, pal) {
+        let out = "";
+        rows.forEach((row, y) => {
+          for (let x = 0; x < row.length; ) {
+            const ch = row[x];
+            if (ch === ".") { x++; continue; }
+            let n = 1;
+            while (row[x + n] === ch) n++;
+            out += rect(x0 + x, y0 + y, n, 1, pal[ch]);
+            x += n;
+          }
+        });
+        return out;
+      }
+
+      function icon(kind, day) {
+        const pal = day ? COL : { ...COL, ...NIGHT };
+        const cloud = (y0) => `<g class="cloud">${draw(CLOUD, 0, y0, pal)}</g>`;
+
+        if (kind === "sun") {
+          if (day) {
+            return draw(SUN, 5, 5, pal)
+              + [[7, 1], [7, 13], [1, 7], [13, 7]].map(([x, y]) => rect(x, y, 2, 2, "#ff9f1c", "ray-a")).join("")
+              + [[2, 2], [12, 2], [2, 12], [12, 12]].map(([x, y]) => rect(x, y, 2, 2, "#ff9f1c", "ray-b")).join("");
+          }
+          return draw(MOON, 4, 2, pal)
+            + [[12, 3], [13, 8], [11, 12]].map(([x, y], i) => rect(x, y, 1, 1, "#fff", "star", i * 0.4)).join("");
+        }
+        if (kind === "cloud") {
+          return (day ? draw(MINI_SUN, 3, 3, pal) : draw(MINI_MOON, 3, 3, pal)) + cloud(7);
+        }
+        if (kind === "snow") {
+          return cloud(2)
+            + [3, 6, 9, 12].map((x, i) => rect(x, 9, 1, 1, "#fff", "flake", i * 0.35)).join("");
+        }
+        // rain
+        return cloud(2)
+          + [4, 7, 10, 12].map((x, i) => rect(x, 9, 1, 2, "#6fb7ff", "drop", i * 0.2)).join("");
+      }
+
+      // WMO kód počasia -> jedna zo 4 animácií
+      function kindOf(code) {
+        if (code <= 1) return "sun";                                        // jasno
+        if (code <= 3 || code === 45 || code === 48) return "cloud";        // oblačno, hmla
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+        return "rain";                                                      // mrholenie, dážď, prehánky, búrka
+      }
+
+      async function update() {
+        try {
+          const res = await fetch(API);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const { current } = await res.json();
+          svg.innerHTML = icon(kindOf(current.weather_code), current.is_day === 1);
+          temp.textContent = Math.round(current.temperature_2m) + "°";
+        } catch (err) {
+          temp.textContent = "--°";
+          console.warn("Počasie sa nepodarilo načítať:", err);
+        }
+      }
+
+      svg.innerHTML = icon("cloud", true);
+      update();
+      setInterval(update, 15 * 60 * 1000);   // obnova každých 15 minút
+    })();
+  </script>
+
 </body>
 </html>
- 
