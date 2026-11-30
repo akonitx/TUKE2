@@ -231,7 +231,17 @@
       background: var(--red);
       color: #fff;
     }
+    body {
+  cursor: url("kurzor.png") 0 0, auto;
+}
 
+a, button, .hints button {
+  cursor: url("kurzor-ruka.png") 0 0, pointer;
+}
+
+input[type="text"] {
+  cursor: url("kurzor-text.png") 0 0, text;
+}
     /* do :root pridaj: */
 --pink: #f2b5c4;
 
@@ -273,9 +283,275 @@ tbody td:first-child {
 tbody tr:hover td {
   background: #222;
 }
-    
+    /* ---------- SCROLLBAR ---------- */
+html {
+  scrollbar-width: thin;                     /* Firefox */
+  scrollbar-color: var(--red) #000;
+}
+
+@supports selector(::-webkit-scrollbar) {    /* Chrome, Edge, Safari */
+  html {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #000;
+    border-left: 1px solid #2a2a2a;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--red);
+    border: 2px solid #000;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--red-bright);
+  }
+}
+    /* ---------- GLITCH ---------- */
+.glitch {
+  position: relative;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg);
+  opacity: 0;
+}
+
+.glitch::before { color: var(--red-bright); }
+.glitch::after  { color: #9a9a9a; }
+
+.glitch:hover::before {
+  opacity: 1;
+  animation: glitch-a 0.6s steps(2, end) infinite;
+}
+
+.glitch:hover::after {
+  opacity: 1;
+  animation: glitch-b 0.5s steps(2, end) infinite;
+}
+
+@keyframes glitch-a {
+  0%   { clip-path: inset(10% 0 70% 0); transform: translate(-4px, 0); }
+  25%  { clip-path: inset(60% 0 10% 0); transform: translate(4px, 0); }
+  50%  { clip-path: inset(30% 0 40% 0); transform: translate(-3px, 0); }
+  75%  { clip-path: inset(80% 0 5% 0);  transform: translate(3px, 0); }
+  100% { clip-path: inset(45% 0 35% 0); transform: translate(-5px, 0); }
+}
+
+@keyframes glitch-b {
+  0%   { clip-path: inset(70% 0 10% 0); transform: translate(4px, 0); }
+  25%  { clip-path: inset(5% 0 80% 0);  transform: translate(-4px, 0); }
+  50%  { clip-path: inset(50% 0 30% 0); transform: translate(3px, 0); }
+  75%  { clip-path: inset(20% 0 55% 0); transform: translate(-3px, 0); }
+  100% { clip-path: inset(85% 0 2% 0);  transform: translate(5px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glitch:hover::before,
+  .glitch:hover::after { animation: none; opacity: 0; }
+}
+    /* ---------- TERMINAL ---------- */
+.terminal {
+  padding: 16px;
+  background: var(--panel);
+  border-left: 4px solid var(--red);
+}
+
+.term-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--red);
+}
+
+.term-line:focus-within { border-bottom-color: var(--red-bright); }
+
+.prompt {
+  color: var(--red-bright);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#cmd {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  caret-color: var(--red-bright);
+}
+
+.hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.hints button {
+  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid #333;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hints button:hover {
+  color: #fff;
+  border-color: var(--red-bright);
+}
+
+.hints button:focus-visible {
+  outline: 2px solid var(--red-bright);
+  outline-offset: 2px;
+}
+
+.out-head {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#output {
+  margin: 0;
+  padding: 14px;
+  max-height: 320px;
+  overflow: auto;
+  background: #000;
+  border: 1px solid #2a2a2a;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+#output .k { color: var(--red-bright); }
+#output .s { color: var(--pink, #f2b5c4); }
   </style>
 </head>
+  <script>
+  const files = {
+    hobby: ["plávanie", "volejbal", "kartové hry (durak)"],
+    kontakt: {
+      github: "https://github.com/akonitx",
+      instagram: "https://www.instagram.com/akonitx/"
+    },
+    jazyky: {
+      "ukrajinčina": "plynule",
+      "angličtina": "plynule",
+      "slovenčina": "A1"
+    }
+  };
+
+  const commands = {
+    help: () => ({
+      "príkazy": {
+        help: "zoznam príkazov",
+        whoami: "kto som",
+        ls: "zoznam súborov",
+        hobby: "čo ma baví",
+        kontakt: "kde ma nájdeš",
+        "cat <súbor>": "vypíše obsah súboru",
+        clear: "vyčistí výstup"
+      }
+    }),
+    whoami: () => ({
+      meno: "Taras Chornyi",
+      "škola": "TUKE",
+      odbor: "Dopravná logistika podniku",
+      jazyky: Object.keys(files.jazyky)
+    }),
+    ls: () => ({ "súbory": Object.keys(files).map(f => f + ".json") }),
+    hobby: () => ({ hobby: files.hobby }),
+    kontakt: () => files.kontakt,
+    cat: (arg) => {
+      if (!arg) return { chyba: "cat: chýba názov súboru", tip: "skús: cat hobby" };
+      const key = arg.replace(/\.json$/, "");
+      if (!Object.hasOwn(files, key)) {
+        return { chyba: `cat: ${arg}: súbor neexistuje`, tip: "napíš ls" };
+      }
+      return files[key];
+    },
+    clear: () => ({})
+  };
+
+  const input  = document.getElementById("cmd");
+  const output = document.getElementById("output");
+  const last   = document.getElementById("last");
+  const history = [];
+  let pos = 0;
+
+  function highlight(json) {
+    const esc = json.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return esc.replace(/("(?:\\.|[^"\\])*")(\s*:)?/g, (m, str, colon) =>
+      colon ? `<span class="k">${str}</span>${colon}` : `<span class="s">${str}</span>`
+    );
+  }
+
+  function show(obj, label) {
+    output.innerHTML = highlight(JSON.stringify(obj, null, 2));
+    last.textContent = label;
+  }
+
+  function run(raw) {
+    const text = raw.trim();
+    if (!text) return;
+    const [name, arg] = text.split(/\s+/);
+    history.push(text);
+    pos = history.length;
+
+    if (!Object.hasOwn(commands, name)) {
+      show({ chyba: `príkaz neexistuje: ${name}`, tip: "napíš help" }, text);
+      return;
+    }
+    show(commands[name](arg), text);
+  }
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      run(input.value);
+      input.value = "";
+    } else if (e.key === "ArrowUp" && history.length) {
+      pos = Math.max(0, pos - 1);
+      input.value = history[pos];
+      e.preventDefault();
+    } else if (e.key === "ArrowDown" && history.length) {
+      pos = Math.min(history.length, pos + 1);
+      input.value = history[pos] ?? "";
+      e.preventDefault();
+    }
+  });
+
+  document.querySelectorAll(".hints button").forEach((btn) => {
+    btn.addEventListener("click", () => run(btn.dataset.cmd));
+  });
+
+  show({ info: "napíš help alebo klikni na tlačidlo" }, "čaká na príkaz");
+</script>
 <body id="top">
 
   <header class="site-header">
@@ -285,12 +561,13 @@ tbody tr:hover td {
         <a href="#hobby">Hobby</a>
         <a href="#kontakt">Kontakt</a>
         <a href="#humor">Humor</a>
+        <a href="#terminal">Terminál</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <h1>Taras Chornyi</h1>
+    <h1 class="glitch" data-text="Taras Chornyi">Taras Chornyi</h1>
 
     <a href="https://www.instagram.com/akonitx/">
       <img src="https://akonitx.github.io/TUKE2/6DB409F7-7E14-474B-B6BC-6CD956D75572_1_201_a.jpeg" alt="Fotografia – Taras Chornyi" width="200">
@@ -341,6 +618,26 @@ tbody tr:hover td {
         <a href="https://www.instagram.com/akonitx/">akonitx</a>
       </li>
     </ul>
+
+    <h2 id="terminal">Terminál</h2>
+<div class="terminal">
+  <div class="term-line">
+    <label for="cmd" class="prompt">taras@tuke:~$</label>
+    <input id="cmd" type="text" autocomplete="off" spellcheck="false" placeholder="napíš príkaz, napr. help">
+  </div>
+
+  <div class="hints">
+    <button type="button" data-cmd="help">help</button>
+    <button type="button" data-cmd="whoami">whoami</button>
+    <button type="button" data-cmd="ls">ls</button>
+    <button type="button" data-cmd="hobby">hobby</button>
+    <button type="button" data-cmd="kontakt">kontakt</button>
+    <button type="button" data-cmd="cat jazyky">cat jazyky</button>
+  </div>
+
+  <div class="out-head">output.json &mdash; <span id="last">čaká na príkaz</span></div>
+  <pre id="output" aria-live="polite"></pre>
+</div>
 
     <h2 id="humor">Čierny humor</h2>
     <div class="joke">
