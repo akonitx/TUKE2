@@ -487,6 +487,92 @@
       .weather * { animation: none !important; }
     }
 
+    /* ---------- SCREAMER ---------- */
+    .scare {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(0, 0, 0, 0.94);
+    }
+
+    .scare[hidden],
+    #scare-canvas[hidden] { display: none; }
+
+    .scare-box {
+      max-width: 460px;
+      padding: 28px 24px;
+      text-align: center;
+      background: var(--panel);
+      border: 4px solid var(--red-bright);
+      animation: warn 1s infinite;       /* pomalé blikanie rámika, 1x za sekundu */
+    }
+
+    .scare-box .scare-icon {
+      margin: 0;
+      font-size: 3rem;
+      line-height: 1;
+      color: var(--red-bright);
+    }
+
+    .scare-box .scare-title {
+      margin: 8px 0 12px;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: #fff;
+    }
+
+    .scare-box p { color: var(--text); }
+
+    .scare-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .scare-actions button {
+      padding: 8px 18px;
+      background: transparent;
+      border: 2px solid var(--red);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+    }
+
+    .scare-actions button:hover,
+    .scare-actions button:focus-visible {
+      background: var(--red);
+      border-color: var(--red-bright);
+      outline: none;
+    }
+
+    #scare-go { color: var(--red-bright); }
+    #scare-go:hover, #scare-go:focus-visible { color: #fff; }
+
+    @keyframes warn {
+      0%, 49.9%   { border-color: var(--red-bright); }
+      50%, 100%   { border-color: var(--red); }
+    }
+
+    #scare-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1001;
+      width: 100vw;
+      height: 100vh;
+      image-rendering: pixelated;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scare-box { animation: none; }
+    }
+
     /* ---------- CURSORS ---------- */
     :root {
       --cur-default:     url("https://akonitx.github.io/TUKE2/default.cur"), default;
@@ -655,6 +741,25 @@
       <span id="w-temp">--°</span>
     </div>
   </div>
+
+  <!-- SCREAMER: varovanie (zobrazí sa po doscrollovaní nadol) -->
+  <div id="scare-warning" class="scare" role="alertdialog" aria-modal="true" aria-labelledby="scare-title" hidden>
+    <div class="scare-box">
+      <p class="scare-icon" aria-hidden="true">&#9888;</p>
+      <p class="scare-title" id="scare-title">VAROVANIE</p>
+      <p>Nasleduje <strong>HLASNÝ ZVUK</strong> a veľmi rýchlo blikajúce farby na celej obrazovke.</p>
+      <p>Môže vyvolať nevoľnosť alebo záchvat u ľudí citlivých na blikanie. Stlm hlasitosť a nepokračuj, ak ti to môže uškodiť.</p>
+      <div class="scare-actions">
+        <button type="button" id="scare-no">Radšej nie</button>
+        <button type="button" id="scare-go">Pokračovať</button>
+      </div>
+    </div>
+  </div>
+  <canvas id="scare-canvas" hidden></canvas>
+
+  <!-- SEM VLOŽ PIESEŇ: nahraj súbor do priečinka TUKE2 a prepíš src, napr.
+       src="https://akonitx.github.io/TUKE2/scream.mp3" -->
+  <audio id="scare-audio" src="https://akonitx.github.io/TUKE2/moonlight.m4a" preload="auto" crossorigin="anonymous" loop></audio>
 
   <!-- Skript musí byť TU, až po prvkoch, ktoré používa (input, output, tlačidlá). -->
   <script>
@@ -848,6 +953,122 @@
       svg.innerHTML = icon("cloud", true);
       update();
       setInterval(update, 15 * 60 * 1000);   // obnova každých 15 minút
+    })();
+  </script>
+
+<script>
+    /* ---------- SCREAMER ---------- */
+    (function () {
+      const ENABLED  = true;     // false = screamer úplne vypnutý
+      const DURATION = 6000;     // ako dlho trvá efekt (ms)
+      const CELL     = 14;       // veľkosť jedného "pixela" v px
+      const BOOST    = 4;        // zosilnenie zvuku nad maximum prehrávača (1 = bez zosilnenia)
+
+      // Kto má v systéme zapnuté obmedzenie pohybu, efekt nedostane.
+      if (!ENABLED || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const warning = document.getElementById("scare-warning");
+      const canvas  = document.getElementById("scare-canvas");
+      const audio   = document.getElementById("scare-audio");
+      const goBtn   = document.getElementById("scare-go");
+      const noBtn   = document.getElementById("scare-no");
+      const ctx     = canvas.getContext("2d");
+
+      // farby v poradí ABGR (little-endian): červená, zelená, modrá, žltá, purpurová, azúrová, biela, čierna, oranžová
+      const PAL = [0xff0000ff, 0xff00ff00, 0xffff0000, 0xff00ffff, 0xffff00ff, 0xffffff00, 0xffffffff, 0xff000000, 0xff0080ff];
+
+      let armed = true, running = false, rafId = 0, timer = 0, img, buf;
+
+      // Zosilnenie cez Web Audio: zosilňovač + limiter, aby zvuk nebol len skreslený.
+      // Funguje len na http(s), z lokálneho súboru (file://) by zvuk stíchol.
+      let actx = null;
+      function boost() {
+        if (!/^https?:$/.test(location.protocol)) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (actx) { actx.resume(); return; }
+        actx = new AC();
+        const src  = actx.createMediaElementSource(audio);
+        const gain = actx.createGain();
+        gain.gain.value = BOOST;
+        const limiter = actx.createDynamicsCompressor();
+        limiter.threshold.value = -6;
+        limiter.knee.value      = 0;
+        limiter.ratio.value     = 20;
+        limiter.attack.value    = 0.003;
+        limiter.release.value   = 0.1;
+        src.connect(gain);
+        gain.connect(limiter);
+        limiter.connect(actx.destination);
+      }
+
+      function atBottom() {
+        return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      }
+
+      function onScroll() {
+        if (!armed || !atBottom()) return;
+        armed = false;                                  // len raz za otvorenie stránky
+        window.removeEventListener("scroll", onScroll);
+        document.body.style.overflow = "hidden";
+        warning.hidden = false;
+        noBtn.focus();                                  // bezpečná voľba je predvolená
+      }
+
+      function loop() {
+        for (let i = 0; i < buf.length; i++) buf[i] = PAL[(Math.random() * PAL.length) | 0];
+        ctx.putImageData(img, 0, 0);
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function start() {
+        warning.hidden = true;
+
+        canvas.width  = Math.ceil(window.innerWidth / CELL);
+        canvas.height = Math.ceil(window.innerHeight / CELL);
+        img = ctx.createImageData(canvas.width, canvas.height);
+        buf = new Uint32Array(img.data.buffer);
+        canvas.hidden = false;
+        running = true;
+
+        // celá obrazovka a zvuk fungujú len po kliknutí používateľa
+        const el  = document.documentElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) { const p = req.call(el); if (p && p.catch) p.catch(() => {}); }
+
+        audio.currentTime = 0;
+        audio.muted = false;
+        audio.volume = 1;      // maximum, ktoré prehrávač dovolí
+        boost();
+        audio.play().catch(() => {});
+
+        loop();
+        timer = setTimeout(stop, DURATION);
+      }
+
+      function stop() {
+        if (!running) return;
+        running = false;
+        cancelAnimationFrame(rafId);
+        clearTimeout(timer);
+        canvas.hidden = true;
+        audio.pause();
+        document.body.style.overflow = "";
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      }
+
+      function decline() {
+        warning.hidden = true;
+        document.body.style.overflow = "";
+      }
+
+      goBtn.addEventListener("click", start);
+      noBtn.addEventListener("click", decline);
+      canvas.addEventListener("click", stop);                       // kliknutie kedykoľvek ukončí efekt
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") stop(); });
+      document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) stop(); });
+      document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+      window.addEventListener("scroll", onScroll, { passive: true });
     })();
   </script>
 
