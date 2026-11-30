@@ -452,6 +452,23 @@
       shape-rendering: crispEdges;
     }
 
+    .w-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .w-city {
+      color: var(--muted);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    #w-temp {
+      font-size: 1.05rem;
+    }
+
     .weather .ray-a  { animation: ray-a 1s infinite; }
     .weather .ray-b  { animation: ray-b 1s infinite; }
     .weather .star   { animation: twinkle 1.2s infinite; }
@@ -633,7 +650,10 @@
 
   <div class="weather" title="Ternopil – aktuálne počasie" role="status" aria-live="polite">
     <svg id="w-icon" viewBox="0 0 16 16" aria-hidden="true"></svg>
-    <span id="w-temp">--°</span>
+    <div class="w-text">
+      <span class="w-city">Ternopil</span>
+      <span id="w-temp">--°</span>
+    </div>
   </div>
 
   <!-- Skript musí byť TU, až po prvkoch, ktoré používa (input, output, tlačidlá). -->
