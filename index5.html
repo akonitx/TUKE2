@@ -19,6 +19,19 @@
       --red-bright: #e0102f;
       --pink: #f2b5c4;
       --font: "IBM Plex Mono", "Roboto Mono", Consolas, "Courier New", monospace;
+
+      /* ===== NASTAVENIE POZADIA: tu sa môžeš hrať ===== */
+      --bg-image:      url("https://akonitx.github.io/TUKE2/bck.jpg"); /* <- SEM VLOŽ ODKAZ NA OBRÁZOK */
+      --bg-brightness: 0.6;      /* jas obrázka: 0 = čierna, 1 = pôvodný, 1.5 = jasnejší */
+      --bg-blur:       0px;      /* rozmazanie obrázka, napr. 4px */
+      --bg-position:   center;   /* výrez obrázka: center, top, bottom, 30% 70% ... */
+
+      --main-color:    14, 14, 14;  /* farba hlavnej stránky (RGB), napr. 40, 0, 10 pre tmavočervenú */
+      --main-opacity:  0.88;        /* hlavná stránka: 0 = priehľadná, 1 = plná */
+      --main-blur:     6px;         /* rozmazanie obrázka za hlavnou stránkou */
+
+      --header-opacity: 0.8;        /* priehľadnosť hlavičky (0 až 1) */
+      --footer-opacity: 0;          /* päta: 0 = obrázok je cez ňu celý vidieť, 1 = päta ho zakryje */
     }
 
     * { box-sizing: border-box; border-radius: 0; }
@@ -37,12 +50,25 @@
       line-height: 1.7;
     }
 
+    /* ---------- POZADIE ---------- */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -30px;                       /* presah, aby okraje neboli vidieť pri rozmazaní */
+      z-index: -1;
+      background: var(--bg-image) var(--bg-position) / cover no-repeat;
+      filter: brightness(var(--bg-brightness)) blur(var(--bg-blur));
+      pointer-events: none;
+    }
+
     /* ---------- HEADER ---------- */
     .site-header {
       position: sticky;
       top: 0;
       z-index: 10;
-      background: rgba(14, 14, 14, 0.95);
+      background: rgba(14, 14, 14, var(--header-opacity));
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       border-bottom: 3px solid var(--red);
     }
 
@@ -107,8 +133,11 @@
     /* ---------- MAIN ---------- */
     main {
       max-width: 640px;
-      margin: 0 auto;
+      margin: 24px auto;
       padding: 40px 24px 48px;
+      background: rgba(var(--main-color), var(--main-opacity));
+      backdrop-filter: blur(var(--main-blur));
+      -webkit-backdrop-filter: blur(var(--main-blur));
     }
 
     h1 {
@@ -342,6 +371,8 @@
       margin: 0 auto;
       padding: 20px 24px 40px;
       border-top: 1px solid #2a2a2a;
+      background: rgba(0, 0, 0, var(--footer-opacity));
+      text-shadow: 0 0 6px #000, 0 0 12px #000;
       color: var(--muted);
       font-size: 0.8rem;
       letter-spacing: 0.08em;
